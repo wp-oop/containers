@@ -1,4 +1,4 @@
-# Dhii - WP Containers
+# WP Containers
 
 ![Continuous Integration](https://github.com/wp-oop/containers/workflows/Continuous%20Integration/badge.svg)
 
