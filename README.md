@@ -26,7 +26,7 @@ use WpOop\Containers\Sites;
 
 // Set up sites container (see other example)
 // ...
-assert($sites instanceof WP_Site);
+assert($sites instanceof Sites);
 
 // Definition
 $optionsContainer = new BlogOptionsContainer(
@@ -50,7 +50,7 @@ use WpOop\Containers\Sites;
 
 // Set up sites container (see other example)
 // ...
-assert($sites instanceof WP_Site);
+assert($sites instanceof Sites);
 
 // Definition
 $metaContainer = new SiteMetaContainer(
