@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [[*next-version*]] - YYYY-MM-DD
+### Changed
+- Factory callables now documented in Psalm (#2).
 
 ## [0.1.0-alpha1] - 2021-02-16
 Initial release
