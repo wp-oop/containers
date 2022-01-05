@@ -33,9 +33,8 @@ class BlogOptionsContainer implements ContainerInterface
     protected $sitesContainer;
 
     /**
-     * @param callable $optionsFactory A callable with the following signature:
-     * `function (int $id): ContainerInterface`
-     * Accepts a site ID, and returns a container with options for that site.
+     * @param callable $optionsFactory A callable that, given a site ID, returns a container with options for that site.
+     * @psalm-param callable(int):BaseContainerInterface
      * @param BaseContainerInterface $sitesContainer The container of WP Site instances.
      * Used for checking if a site exists.
      */

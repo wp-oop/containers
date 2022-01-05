@@ -46,10 +46,5 @@
             "WpOop\\Containers\\FuncTest\\": "tests/functional",
             "WpOop\\Containers\\TestHelpers\\": "tests/helpers"
         }
-    },
-    "extra": {
-        "branch-alias": {
-            "dev-develop": "0.1.x-dev"
-        }
     }
 }
