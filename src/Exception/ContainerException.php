@@ -16,7 +16,6 @@ use Throwable;
  */
 class ContainerException extends Exception implements ContainerExceptionInterface
 {
-
     /**
      * @var ContainerInterface|null
      */

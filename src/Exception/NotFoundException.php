@@ -15,7 +15,6 @@ use Throwable;
  */
 class NotFoundException extends ContainerException implements NotFoundExceptionInterface
 {
-
     /**
      * @var ContainerInterface|null
      */

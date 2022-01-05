@@ -11,7 +11,6 @@ namespace WpOop\Containers\Util;
  */
 trait StringTranslatingTrait
 {
-
     /**
      * Translates a string, and replaces placeholders.
      *
