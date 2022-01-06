@@ -21,13 +21,11 @@ class SiteMeta implements MutableContainerInterface
 {
     use StringTranslatingTrait;
 
-    /**
-     * @var int
-     */
+    /** @var int|null */
     protected $siteId;
 
     /**
-     * @param int $siteId ID of the site.
+     * @param int|null $siteId ID of the site, or `null` to always use current site.
      */
     public function __construct(int $siteId)
     {
@@ -107,6 +105,7 @@ class SiteMeta implements MutableContainerInterface
     public function unset(string $key): void
     {
         $siteId = $this->siteId;
+        /** @psalm-suppress PossiblyNullArgument Actually allows null site ID */
         $result = delete_site_meta($siteId, $key);
 
         if ($result === false) {
@@ -133,6 +132,7 @@ class SiteMeta implements MutableContainerInterface
     protected function getMeta(string $name)
     {
         $siteId = $this->siteId;
+        /** @psalm-suppress PossiblyNullArgument Actually allows null site ID */
         $value = get_site_meta($siteId, $name, false);
 
         /*
@@ -174,6 +174,7 @@ class SiteMeta implements MutableContainerInterface
     {
         $siteId = $this->siteId;
 
+        /** @psalm-suppress PossiblyNullArgument Actually allows null site ID */
         $isSuccessful = update_site_meta($siteId, $name, $value);
         if (!$isSuccessful) {
             $newValue = $this->getMeta($name);
