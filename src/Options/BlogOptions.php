@@ -113,6 +113,7 @@ class BlogOptions implements MutableContainerInterface
     public function unset(string $key): void
     {
         $blogId = $this->blogId;
+        /** @psalm-suppress PossiblyNullArgument */
         $result = delete_blog_option($blogId, $key);
 
         if ($result === false) {
@@ -140,6 +141,7 @@ class BlogOptions implements MutableContainerInterface
     {
         $blogId = $this->blogId;
         $default = $this->default;
+        /** @psalm-suppress PossiblyNullArgument */
         $value = get_blog_option($blogId, $name, $default);
 
         if ($value === $default) {
@@ -168,6 +170,7 @@ class BlogOptions implements MutableContainerInterface
     {
         $blogId = $this->blogId;
 
+        /** @psalm-suppress PossiblyNullArgument */
         $isSuccessful = update_blog_option($blogId, $name, $value);
         if (!$isSuccessful) {
             $newValue = $this->getOption($name);
