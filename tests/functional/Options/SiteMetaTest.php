@@ -60,9 +60,9 @@ class SiteMetaTest extends TestCase
                 [$siteId, $default],
                 null
             );
-            $fnGetNetworkOption = Functions\expect('get_network_option')
+            $fnGetNetworkOption = Functions\expect('get_site_meta')
                 ->times(1)
-                ->with($siteId, $optionName, $default)
+                ->with($siteId, $optionName, false)
                 ->andReturn($optionValue);
         }
 
@@ -89,15 +89,14 @@ class SiteMetaTest extends TestCase
         {
             $siteId = rand(1, 99);
             $optionName = uniqid('option-name');
-            $default = uniqid('default-value');
             $subject = $this->createSubject(
-                [$siteId, $default],
+                [$siteId],
                 null
             );
-            $fnGetNetworkOption = Functions\expect('get_network_option')
+            $fnGetNetworkOption = Functions\expect('get_site_meta')
                 ->times(1)
-                ->with($siteId, $optionName, $default)
-                ->andReturn($default);
+                ->with($siteId, $optionName, false)
+                ->andReturn(null);
         }
 
         {
@@ -154,14 +153,13 @@ class SiteMetaTest extends TestCase
         {
             $siteId = rand(1, 99);
             $optionName = uniqid('option-name');
-            $default = uniqid('default');
             $subject = $this->createSubject(
-                [$siteId, $default],
+                [$siteId],
                 null
             );
-            $fnGetNetworkOption = Functions\expect('get_network_option')
+            $fnGetNetworkOption = Functions\expect('get_site_meta')
                 ->times(1)
-                ->with($siteId, $optionName, $default)
+                ->with($siteId, $optionName, false)
                 ->andReturn($optionValue);
         }
 
@@ -189,15 +187,14 @@ class SiteMetaTest extends TestCase
             $siteId = rand(1, 99);
             $optionName = uniqid('option-name');
             $optionValue = uniqid('option-value');
-            $default = uniqid('default');
             $subject = $this->createSubject(
-                [$siteId, $default],
+                [$siteId],
                 null
             );
-            $fnGetNetworkOption = Functions\expect('get_network_option')
+            $fnGetNetworkOption = Functions\expect('get_site_meta')
                 ->times(1)
-                ->with($siteId, $optionName, $default)
-                ->andReturn($default);
+                ->with($siteId, $optionName, false)
+                ->andReturn(null);
             $this->expectException(NotFoundExceptionInterface::class);
         }
 
@@ -227,12 +224,11 @@ class SiteMetaTest extends TestCase
         {
             $siteId = rand(1, 99);
             $optionName = uniqid('option-name');
-            $default = uniqid('default');
             $subject = $this->createSubject(
-                [$siteId, $default],
+                [$siteId],
                 null
             );
-            $fnUpdateNetworkOption = Functions\expect('update_network_option')
+            $fnUpdateNetworkOption = Functions\expect('update_site_meta')
                 ->times(1)
                 ->with($siteId, $optionName, $optionValue)
                 ->andReturn(true);
@@ -262,18 +258,17 @@ class SiteMetaTest extends TestCase
         {
             $siteId = rand(1, 99);
             $optionName = uniqid('option-name');
-            $default = uniqid('default');
             $subject = $this->createSubject(
-                [$siteId, $default],
+                [$siteId],
                 null
             );
-            $fnUpdateNetworkOption = Functions\expect('update_network_option')
+            $fnUpdateNetworkOption = Functions\expect('update_site_meta')
                 ->times(1)
                 ->with($siteId, $optionName, $optionValue)
                 ->andReturn(false);
-            $fnGetNetworkOption = Functions\expect('get_network_option')
+            $fnGetNetworkOption = Functions\expect('get_site_meta')
                 ->times(1)
-                ->with($siteId, $optionName, $default)
+                ->with($siteId, $optionName, false)
                 ->andReturn($optionValue);
         }
 
@@ -297,18 +292,17 @@ class SiteMetaTest extends TestCase
             $siteId = rand(1, 99);
             $optionName = uniqid('option-name');
             $optionValue = uniqid('option-value');
-            $default = uniqid('default');
             $subject = $this->createSubject(
-                [$siteId, $default],
+                [$siteId],
                 null
             );
-            $fnUpdateNetworkOption = Functions\expect('update_network_option')
+            $fnUpdateNetworkOption = Functions\expect('update_site_meta')
                 ->times(1)
                 ->with($siteId, $optionName, $optionValue)
                 ->andReturn(false);
-            $fnGetNetworkOption = Functions\expect('get_network_option')
+            $fnGetNetworkOption = Functions\expect('get_site_meta')
                 ->times(1)
-                ->with($siteId, $optionName, $default)
+                ->with($siteId, $optionName, false)
                 ->andReturn(uniqid('different-value'));
             $this->expectException(ContainerExceptionInterface::class);
         }
@@ -335,10 +329,10 @@ class SiteMetaTest extends TestCase
             $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
             $subject = $this->createSubject(
-                [$blogId, uniqid('default-value')],
+                [$blogId],
                 null
             );
-            $fnDeleteNetworkOption = Functions\expect('delete_network_option')
+            $fnDeleteNetworkOption = Functions\expect('delete_site_meta')
                 ->times(1)
                 ->with($blogId, $optionName)
                 ->andReturn(true);
@@ -366,10 +360,10 @@ class SiteMetaTest extends TestCase
             $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
             $subject = $this->createSubject(
-                [$blogId, uniqid('default-value')],
+                [$blogId],
                 null
             );
-            $fnDeleteNetworkOption = Functions\expect('delete_network_option')
+            $fnDeleteNetworkOption = Functions\expect('delete_site_meta')
                 ->times(1)
                 ->with($blogId, $optionName)
                 ->andReturn(false);
