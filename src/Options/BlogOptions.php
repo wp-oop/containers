@@ -21,15 +21,13 @@ class BlogOptions implements MutableContainerInterface
 {
     use StringTranslatingTrait;
 
-    /**
-     * @var int
-     */
+    /** @var int|null */
     protected $blogId;
     /** @var string */
     protected $default;
 
     /**
-     * @param int $blogId The ID of the blog to represent the options for.
+     * @param int|null $blogId The ID of the blog to represent the options for, or null for current blog.
      * @param string $default The value to return if an option is not found.
      * This is necessary because WP will otherwise return `false`, which
      * is indistinguishable from a real option value.
@@ -37,7 +35,7 @@ class BlogOptions implements MutableContainerInterface
      * valid option value.
      */
     public function __construct(
-        int $blogId,
+        ?int $blogId,
         string $default
     ) {
         $this->blogId = $blogId;
