@@ -17,7 +17,8 @@ trait StringTranslatingTrait
      * The translation itself is delegated to another method.
      *
      * @param string $string  The format string to translate.
-     * @param scalar[]  $args    Placeholder values to replace in the string.
+     * @param array  $args    Placeholder values to replace in the string.
+     * @psalm-param array<array-key, ?scalar>
      * @param mixed  $context The context for translation.
      * @return string The translated string.
      *@see sprintf()
