@@ -118,7 +118,7 @@ class BlogOptions implements MutableContainerInterface
 
         if ($result === false) {
             throw new ContainerException(
-                $this->__('Could not delete option "%1$s"', [$key]),
+                $this->__('Could not delete option "%1$s" for blog %2$s', [$key, $blogId === null ? 'null' : "#$blogId"]),
                 0,
                 null,
                 $this
@@ -147,8 +147,8 @@ class BlogOptions implements MutableContainerInterface
         if ($value === $default) {
             throw new UnexpectedValueException(
                 $this->__(
-                    'Option "%1$s" for blog #%2$d does not exist',
-                    [$name, $blogId]
+                    'Option "%1$s" for blog %2$s does not exist',
+                    [$name, $blogId === null ? 'null' : "#$blogId"]
                 )
             );
         }
@@ -181,10 +181,11 @@ class BlogOptions implements MutableContainerInterface
         if (!$isSuccessful) {
             throw new UnexpectedValueException(
                 $this->__(
-                    'New option value did not match the intended value: "%1$s" VS "%2$s"',
+                    'New option value did not match the intended value in blog %3$s: "%1$s" VS "%2$s"',
                     [
                         print_r($value, true),
                         print_r($newValue, true),
+                        $blogId === null ? 'null' : "#$blogId"
                     ]
                 )
             );

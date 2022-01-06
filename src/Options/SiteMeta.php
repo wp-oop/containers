@@ -110,7 +110,12 @@ class SiteMeta implements MutableContainerInterface
 
         if ($result === false) {
             throw new ContainerException(
-                $this->__('Could not delete meta key "%1$s"', [$key]),
+                $this->__('Could not delete meta key "%1$s" for blog %2$s', [
+                    $key,
+                    $siteId === null
+                        ? 'null'
+                        : "#$siteId"
+                ]),
                 0,
                 null,
                 $this
@@ -151,8 +156,11 @@ class SiteMeta implements MutableContainerInterface
         if ($value === null) {
             throw new UnexpectedValueException(
                 $this->__(
-                    'Meta key "%1$s" for blog #%2$d does not exist',
-                    [$name, $siteId]
+                    'Meta key "%1$s" for blog %2$d does not exist',
+                    [
+                        $name,
+                        $siteId === null ? 'null' : "#$siteId"
+                    ]
                 )
             );
         }
@@ -185,10 +193,13 @@ class SiteMeta implements MutableContainerInterface
         if (!$isSuccessful) {
             throw new UnexpectedValueException(
                 $this->__(
-                    'New meta value did not match the intended value: "%1$s" VS "%2$s"',
+                    'New meta value did not match the intended value for blog %3$s: "%1$s" VS "%2$s"',
                     [
                         print_r($value, true),
                         print_r($newValue, true),
+                        $siteId === null
+                            ? 'null'
+                            : "#$siteId"
                     ]
                 )
             );
