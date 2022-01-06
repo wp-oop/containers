@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [[*next-version*]] - YYYY-MM-DD
+
+## [0.1.1-alpha2] - 2022-01-06
 ### Added
 - `BlogOptions` now accepts a `null` blog ID,  which causes it to use the current site's options every time (#3).
 - `SiteMeta` now accepts a `null` blog ID, which causes it to use the current site's meta every time (#5).
