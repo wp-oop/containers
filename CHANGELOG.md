@@ -6,8 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [[*next-version*]] - YYYY-MM-DD
 ### Added
-- `BlogOptions` now accepts a `null` blog ID,
-   which causes it to use the current site's options every time, regardless (#3).
+- `BlogOptions` now accepts a `null` blog ID,  which causes it to use the current site's options every time (#3).
 
 ### Fixed
 - `SiteMeta` now uses correct site meta functions (#5).
