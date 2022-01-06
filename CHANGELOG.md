@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [[*next-version*]] - YYYY-MM-DD
+### Changed
+- Improved exception messages, which will now include the blog ID.
 
 ## [0.1.1-alpha2] - 2022-01-06
 ### Added
