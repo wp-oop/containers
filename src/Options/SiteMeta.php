@@ -27,18 +27,11 @@ class SiteMeta implements MutableContainerInterface
     protected $siteId;
 
     /**
-     * @var mixed
-     */
-    protected $default;
-
-    /**
      * @param int $siteId ID of the site.
-     * @param mixed $default The value that, if returned by WP, will indicate that the key is not found.
      */
-    public function __construct(int $siteId, $default)
+    public function __construct(int $siteId)
     {
         $this->siteId = $siteId;
-        $this->default = $default;
     }
 
     /**
@@ -114,7 +107,7 @@ class SiteMeta implements MutableContainerInterface
     public function unset(string $key): void
     {
         $siteId = $this->siteId;
-        $result = delete_network_option($siteId, $key);
+        $result = delete_site_meta($siteId, $key);
 
         if ($result === false) {
             throw new ContainerException(
@@ -140,10 +133,22 @@ class SiteMeta implements MutableContainerInterface
     protected function getMeta(string $name)
     {
         $siteId = $this->siteId;
-        $default = $this->default;
-        $value = get_network_option($siteId, $name, $default);
+        $value = get_site_meta($siteId, $name, false);
 
-        if ($value === $default) {
+        /*
+         * There's no way to pass a control value that would be returned if not found.
+         * Due to the way meta retrieval works (via cache), it does not check for individual keys in the DB,
+         * but instead retrieves and caches them all. There's no additional check to return a special value
+         * that would reliably signify that the value is not found. Instead, it returns maybe unserialized value
+         * if it is found, and null otherwise. Therefore, null is the closest value to signifying its absence.
+         * https://github.com/WordPress/WordPress/blob/2699b3032a710335e47a4a3a9d3fd5e44c35bac0/wp-includes/meta.php#L665
+         *
+         * Also, the value can be an empty string if site ID is not found, or false if invalid, according to docs.
+         * There is no way to determine the site specified is missing or if its ID is invalid, or if the empty string
+         * is the actual value, without checking for existence of the site with the ID.
+         * This is the concern of a factory instantiating this class.
+         */
+        if ($value === null) {
             throw new UnexpectedValueException(
                 $this->__(
                     'Meta key "%1$s" for blog #%2$d does not exist',
@@ -169,7 +174,7 @@ class SiteMeta implements MutableContainerInterface
     {
         $siteId = $this->siteId;
 
-        $isSuccessful = update_network_option($siteId, $name, $value);
+        $isSuccessful = update_site_meta($siteId, $name, $value);
         if (!$isSuccessful) {
             $newValue = $this->getMeta($name);
             $isSuccessful = $value === $newValue;
