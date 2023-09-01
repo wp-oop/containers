@@ -41,17 +41,5 @@
       <option name="m_regex" value="[a-z][a-zA-Z\d]*" />
       <option name="m_minLength" value="3" />
     </inspection_tool>
-    <inspection_tool class="PsalmGlobal" enabled="false" level="WEAK WARNING" enabled_by_default="false">
-      <scope name="Tests" level="WEAK WARNING" enabled="false">
-        <option name="config" value="/app/psalm.xml.dist" />
-        <option name="showInfo" value="true" />
-        <option name="findUnusedCode" value="true" />
-        <option name="findUnusedSuppress" value="true" />
-      </scope>
-      <option name="config" value="/app/psalm.xml.dist" />
-      <option name="showInfo" value="true" />
-      <option name="findUnusedCode" value="true" />
-      <option name="findUnusedSuppress" value="true" />
-    </inspection_tool>
   </profile>
 </component>
