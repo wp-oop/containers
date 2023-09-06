@@ -113,8 +113,9 @@ class BlogOptions implements MutableContainerInterface
     public function unset(string $key): void
     {
         $blogId = $this->blogId;
-        /** @psalm-suppress PossiblyNullArgument */
-        $result = delete_blog_option($blogId, $key);
+        $result = $blogId === null
+            ? delete_option($key)
+            : delete_blog_option($blogId, $key);
 
         if ($result === false) {
             throw new ContainerException(
@@ -141,8 +142,11 @@ class BlogOptions implements MutableContainerInterface
     {
         $blogId = $this->blogId;
         $default = $this->default;
+
         /** @psalm-suppress PossiblyNullArgument */
-        $value = get_blog_option($blogId, $name, $default);
+        $value = $blogId === null
+            ? get_option($name, $default)
+            : get_blog_option($blogId, $name, $default);
 
         if ($value === $default) {
             throw new UnexpectedValueException(
@@ -171,7 +175,9 @@ class BlogOptions implements MutableContainerInterface
         $blogId = $this->blogId;
 
         /** @psalm-suppress PossiblyNullArgument */
-        $isSuccessful = update_blog_option($blogId, $name, $value);
+        $isSuccessful = $blogId === null
+            ? update_option($name, $value)
+            : update_blog_option($blogId, $name, $value);
         if (!$isSuccessful) {
             $newValue = $this->getOption($name);
             $isSuccessful = $value === $newValue;

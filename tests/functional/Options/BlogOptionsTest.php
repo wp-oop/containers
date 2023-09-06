@@ -45,25 +45,32 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests whether the container correctly determines having an item.
      *
+     * @dataProvider optionValuesProvider
+     *
      * @throws Exception If problem testing.
      */
-    public function testHasTrue()
+    public function testHasTrue($optionValue, $blogId)
     {
         $this->start();
 
         {
-            $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
-            $optionValue = uniqid('option-value');
             $default = uniqid('default');
             $subject = $this->createSubject(
                 [$blogId, $default],
                 null
             );
-            $fnGetBlogOption = Functions\expect('get_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName, $default)
-                ->andReturn($optionValue);
+            if ($blogId !== null) {
+                $fnGetBlogOption = Functions\expect('get_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName, $default)
+                    ->andReturn($optionValue);
+            } else {
+                $fnGetBlogOption = Functions\expect('get_option')
+                    ->times(1)
+                    ->with($optionName, $default)
+                    ->andReturn($optionValue);
+            }
         }
 
         {
@@ -80,24 +87,32 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests whether the container correctly determines not having an item.
      *
+     * @dataProvider optionValuesProvider
+     *
      * @throws Exception If problem testing.
      */
-    public function testHasFalse()
+    public function testHasFalse($optionValue, $blogId)
     {
         $this->start();
 
         {
-            $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
             $default = uniqid('default-value');
             $subject = $this->createSubject(
                 [$blogId, $default],
                 null
             );
-            $fnGetBlogOption = Functions\expect('get_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName, $default)
-                ->andReturn($default);
+            if ($blogId !== null) {
+                $fnGetBlogOption = Functions\expect('get_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName, $default)
+                    ->andReturn($default);
+            } else {
+                $fnGetBlogOption = Functions\expect('get_option')
+                    ->times(1)
+                    ->with($optionName, $default)
+                    ->andReturn($default);
+            }
         }
 
         {
@@ -113,6 +128,8 @@ class BlogOptionsTest extends TestCase
 
     /**
      * Provides sets of values for blog options.
+     *
+     * @dataProvider optionValuesProvider
      *
      * @return array[] The values.
      */
@@ -131,10 +148,8 @@ class BlogOptionsTest extends TestCase
             }
         );
         return [
-            [uniqid('option-value')],
-            [rand(0, 99)],
-            [$array],
-            [$object]
+            [uniqid('option-value'), rand(0, 99), $array, $object],
+            [uniqid('option-value'), null, $array, $object],
         ];
     }
 
@@ -147,20 +162,27 @@ class BlogOptionsTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testGet($optionValue)
+    public function testGet($optionValue, $blogId)
     {
         {
-            $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
             $default = uniqid('default');
             $subject = $this->createSubject(
                 [$blogId, $default],
                 null
             );
-            $fnGetBlogOption = Functions\expect('get_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName, $default)
-                ->andReturn($optionValue);
+
+            if ($blogId !== null) {
+                $fnGetBlogOption = Functions\expect('get_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName, $default)
+                    ->andReturn($optionValue);
+            } else {
+                $fnGetBlogOption = Functions\expect('get_option')
+                    ->times(1)
+                    ->with($optionName, $default)
+                    ->andReturn($optionValue);
+            }
         }
 
         {
@@ -175,23 +197,30 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests that the subject throws correctly when trying to get a non-existing key.
      *
+     * @dataProvider optionValuesProvider
+     *
      * @throws Exception If problem testing.
      */
-    public function testGetNotFound()
+    public function testGetNotFound($optionValue, $blogId)
     {
         {
-            $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
-            $optionValue = uniqid('option-value');
             $default = uniqid('default');
             $subject = $this->createSubject(
                 [$blogId, $default],
                 null
             );
-            $fnGetBlogOption = Functions\expect('get_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName, $default)
-                ->andReturn($default);
+            if ($blogId !== null) {
+                $fnGetBlogOption = Functions\expect('get_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName, $default)
+                    ->andReturn($default);
+            } else {
+                $fnGetBlogOption = Functions\expect('get_option')
+                    ->times(1)
+                    ->with($optionName, $default)
+                    ->andReturn($default);
+            }
             $this->expectException(NotFoundExceptionInterface::class);
         }
 
@@ -214,20 +243,26 @@ class BlogOptionsTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testSet($optionValue)
+    public function testSet($optionValue, $blogId)
     {
         {
-            $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
             $default = uniqid('default');
             $subject = $this->createSubject(
                 [$blogId, $default],
                 null
             );
-            $fnUpdateBlogOption = Functions\expect('update_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName, $optionValue)
-                ->andReturn(true);
+            if ($blogId !== null) {
+                $fnUpdateBlogOption = Functions\expect('update_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName, $optionValue)
+                    ->andReturn(true);
+            } else {
+                $fnUpdateBlogOption = Functions\expect('update_option')
+                    ->times(1)
+                    ->with($optionName, $optionValue)
+                    ->andReturn(true);
+            }
         }
 
         {
@@ -249,24 +284,34 @@ class BlogOptionsTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testSetSame($optionValue)
+    public function testSetSame($optionValue, $blogId)
     {
         {
-            $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
             $default = uniqid('default');
             $subject = $this->createSubject(
                 [$blogId, $default],
                 null
             );
-            $fnUpdateBlogOption = Functions\expect('update_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName, $optionValue)
-                ->andReturn(false);
-            $fnGetBlogOption = Functions\expect('get_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName, $default)
-                ->andReturn($optionValue);
+            if ($blogId !== null) {
+                $fnUpdateBlogOption = Functions\expect('update_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName, $optionValue)
+                    ->andReturn(false);
+                $fnGetBlogOption = Functions\expect('get_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName, $default)
+                    ->andReturn($optionValue);
+            } else {
+                $fnUpdateBlogOption = Functions\expect('update_option')
+                    ->times(1)
+                    ->with($optionName, $optionValue)
+                    ->andReturn(false);
+                $fnGetBlogOption = Functions\expect('get_option')
+                    ->times(1)
+                    ->with($optionName, $default)
+                    ->andReturn($optionValue);
+            }
         }
 
         {
@@ -281,27 +326,38 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests that the correct exception is thrown when a value cannot be set.
      *
+     * @dataProvider optionValuesProvider
+     *
      * @throws Exception If problem testing.
      */
-    public function testSetFailure()
+    public function testSetFailure($optionValue, $blogId)
     {
         {
-            $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
-            $optionValue = uniqid('option-value');
             $default = uniqid('default');
             $subject = $this->createSubject(
                 [$blogId, $default],
                 null
             );
-            $fnUpdateBlogOption = Functions\expect('update_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName, $optionValue)
-                ->andReturn(false);
-            $fnGetBlogOption = Functions\expect('get_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName, $default)
-                ->andReturn(uniqid('different-value'));
+            if ($blogId !== null) {
+                $fnUpdateBlogOption = Functions\expect('update_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName, $optionValue)
+                    ->andReturn(false);
+                $fnGetBlogOption = Functions\expect('get_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName, $default)
+                    ->andReturn(uniqid('different-value'));
+            } else {
+                $fnUpdateBlogOption = Functions\expect('update_option')
+                    ->times(1)
+                    ->with($optionName, $optionValue)
+                    ->andReturn(false);
+                $fnGetBlogOption = Functions\expect('get_option')
+                    ->times(1)
+                    ->with($optionName, $default)
+                    ->andReturn(uniqid('different-value'));
+            }
             $this->expectException(ContainerExceptionInterface::class);
         }
 
@@ -317,23 +373,31 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests whether subject correctly deletes an existing key.
      *
+     * @dataProvider optionValuesProvider
+     *
      * @doesNotPerformAssertions
      *
      * @throws Exception If problem testing.
      */
-    public function testDelete()
+    public function testDelete($optionValue, $blogId)
     {
         {
-            $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
             $subject = $this->createSubject(
                 [$blogId, uniqid('default-value')],
                 null
             );
-            $fnDeleteBlogOption = Functions\expect('delete_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName)
-                ->andReturn(true);
+            if ($blogId !== null) {
+                $fnDeleteBlogOption = Functions\expect('delete_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName)
+                    ->andReturn(true);
+            } else {
+                $fnDeleteBlogOption = Functions\expect('delete_option')
+                    ->times(1)
+                    ->with($optionName)
+                    ->andReturn(true);
+            }
         }
 
         {
@@ -348,23 +412,31 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests that the subject correctly fails when unable to delete a key.
      *
+     * @dataProvider optionValuesProvider
+     *
      * @throws Exception If problem testing.
      */
-    public function testDeleteFailure()
+    public function testDeleteFailure($optionValue, $blogId)
     {
         $this->start();
 
         {
-            $blogId = rand(1, 99);
             $optionName = uniqid('option-name');
             $subject = $this->createSubject(
                 [$blogId, uniqid('default-value')],
                 null
             );
-            $fnDeleteBlogOption = Functions\expect('delete_blog_option')
-                ->times(1)
-                ->with($blogId, $optionName)
-                ->andReturn(false);
+            if ($blogId !== null) {
+                $fnDeleteBlogOption = Functions\expect('delete_blog_option')
+                    ->times(1)
+                    ->with($blogId, $optionName)
+                    ->andReturn(false);
+            } else {
+                $fnDeleteBlogOption = Functions\expect('delete_option')
+                    ->times(1)
+                    ->with($optionName)
+                    ->andReturn(false);
+            }
         }
 
         {
