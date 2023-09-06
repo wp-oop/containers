@@ -43,7 +43,7 @@ class BlogOptions implements MutableContainerInterface
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritDoc
      */
     public function get($id)
     {
@@ -68,9 +68,9 @@ class BlogOptions implements MutableContainerInterface
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritDoc
      *
-     * @psalm-suppress MissingParamType Missing in PSR-11.
+     * @param string $id Identifier of the entry to look for.
      */
     public function has($id)
     {
@@ -91,7 +91,7 @@ class BlogOptions implements MutableContainerInterface
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritDoc
      */
     public function set(string $key, $value): void
     {
@@ -108,7 +108,7 @@ class BlogOptions implements MutableContainerInterface
     }
 
     /**
-     * {@inheritDoc}
+     * @inheritDoc
      */
     public function unset(string $key): void
     {
