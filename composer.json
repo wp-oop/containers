@@ -46,5 +46,10 @@
             "WpOop\\Containers\\FuncTest\\": "tests/functional",
             "WpOop\\Containers\\TestHelpers\\": "tests/helpers"
         }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
     }
 }
