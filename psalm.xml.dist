@@ -3,7 +3,6 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xmlns="https://getpsalm.org/schema/config"
         xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
-        totallyTyped="false"
         useDocblockTypes="true"
         usePhpDocMethodsWithoutMagicCall="false"
         strictBinaryOperands="true"
@@ -23,12 +22,6 @@
     <projectFiles>
         <directory name="src"/>
     </projectFiles>
-
-    <extraFiles>
-        <ignoreFiles>
-            <directory name="vendor/phpspec/prophecy"/>
-        </ignoreFiles>
-    </extraFiles>
 
     <stubs>
         <file name="vendor/php-stubs/wordpress-stubs/wordpress-stubs.php" />

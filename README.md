@@ -13,7 +13,7 @@ use WpOop\Containers\Sites;
 use WP_Site;
 
 $sites = new Sites();
-$site2 = $sites->get(2);
+$site2 = $sites->get('2');
 assert($site2 instanceof WP_Site);
 ```
 
@@ -37,7 +37,7 @@ $optionsContainer = new BlogOptionsContainer(
 );
 
 // Usage
-$blog3Options = $optionsContainer->get(3);
+$blog3Options = $optionsContainer->get('3');
 $myOption = $blog3Options->get('my_option');
 ```
     
@@ -61,7 +61,7 @@ $metaContainer = new SiteMetaContainer(
 );
 
 // Usage
-$blog4Meta = $metaContainer->get(4);
+$blog4Meta = $metaContainer->get('4');
 $myMeta = $blog4Meta->get('my_meta');
 ```
     

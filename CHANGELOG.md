@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [[*next-version*]] - YYYY-MM-DD
+### Fixed
+- Will no longer attempt to use `get_blog_option()` and `update_blog_option()`
+  when using default blog ID (#7).
+
 ### Changed
 - Improved exception messages, which will now include the blog ID.
 

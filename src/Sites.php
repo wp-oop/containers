@@ -20,14 +20,15 @@ class Sites implements ContainerInterface
     use StringTranslatingTrait;
 
     /**
-     * {@inheritDoc}
+     * @inheritDoc
      *
-     * @psalm-suppress MissingParamType Missing in PSR-11.
+     * @param string $id Identifier of the entry to look for.
      *
      * @return WP_Site The site for the specified ID.
      */
     public function get($id)
     {
+        $id = intval($id);
         $site = get_site($id);
 
         if (!$site) {
@@ -44,9 +45,9 @@ class Sites implements ContainerInterface
     }
 
     /**
-     * {@inheritDoc}
+     * @inheritDoc
      *
-     * @psalm-suppress MissingParamType Missing in PSR-11.
+     * @param string $id Identifier of the entry to look for.
      */
     public function has($id)
     {

@@ -60,9 +60,9 @@ class SiteMeta implements MutableContainerInterface
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritDoc
      *
-     * @psalm-suppress MissingParamType Missing in PSR-11.
+     * @param string $id Identifier of the entry to look for.
      */
     public function has($id)
     {
