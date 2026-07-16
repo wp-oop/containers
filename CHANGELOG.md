@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [[*next-version*]] - YYYY-MM-DD
+
+## [0.1.1-alpha4] - 2026-07-16
 ### Fixed
 - IP address in `.env` (#8).
 - Old Xdebug not installable (#8).
