@@ -22,12 +22,10 @@ COPY . ./
 FROM php:${PHP_TEST_VERSION}-cli AS test
 
 ARG BUILD_ROOT_PATH
+ARG XDEBUG_VERSION
 
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
-RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g; s|security.debian.org/debian-security|archive.debian.org/debian-security|g' /etc/apt/sources.list \
-    && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99no-check-valid \
-    && apt-get update
-RUN pecl install xdebug-2.9.8
+RUN pecl install xdebug-${XDEBUG_VERSION}
 RUN docker-php-ext-install pcntl
 RUN docker-php-ext-install posix
 
