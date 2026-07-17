@@ -21,15 +21,12 @@ class SiteMeta implements MutableContainerInterface
 {
     use StringTranslatingTrait;
 
-    /** @var int|null */
-    protected $siteId;
-
     /**
-     * @param int|null $siteId ID of the site, or `null` to always use current site.
+     * @param ?int $siteId ID of the site, or `null` to always use current site.
      */
-    public function __construct(int $siteId)
-    {
-        $this->siteId = $siteId;
+    public function __construct(
+        protected ?int $siteId
+    ) {
     }
 
     /**
@@ -37,7 +34,8 @@ class SiteMeta implements MutableContainerInterface
      *
      * @psalm-suppress MissingParamType Missing in PSR-11.
      */
-    public function get($id)
+    #[\Override]
+    public function get(string $id): mixed
     {
         try {
             return $this->getMeta($id);
@@ -64,13 +62,14 @@ class SiteMeta implements MutableContainerInterface
      *
      * @param string $id Identifier of the entry to look for.
      */
-    public function has($id)
+    #[\Override]
+    public function has(string $id): bool
     {
         try {
             $this->getMeta($id);
 
             return true;
-        } catch (UnexpectedValueException $e) {
+        } catch (UnexpectedValueException) {
             return false;
         } catch (Exception $e) {
             throw new ContainerException(
@@ -85,7 +84,8 @@ class SiteMeta implements MutableContainerInterface
     /**
      * {@inheritdoc}
      */
-    public function set(string $key, $value): void
+    #[\Override]
+    public function set(string $key, mixed $value): void
     {
         try {
             $this->setMeta($key, $value);
@@ -102,6 +102,7 @@ class SiteMeta implements MutableContainerInterface
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function unset(string $key): void
     {
         $siteId = $this->siteId;
@@ -134,7 +135,7 @@ class SiteMeta implements MutableContainerInterface
      * @throws RuntimeException If problem retrieving.
      * @throws Exception If problem running.
      */
-    protected function getMeta(string $name)
+    protected function getMeta(string $name): mixed
     {
         $siteId = $this->siteId;
         /** @psalm-suppress PossiblyNullArgument Actually allows null site ID */
@@ -178,19 +179,19 @@ class SiteMeta implements MutableContainerInterface
      * @throws RuntimeException If problem setting.
      * @throws Exception If problem running.
      */
-    protected function setMeta(string $name, $value): void
+    protected function setMeta(string $name, mixed $value): void
     {
         $siteId = $this->siteId;
 
         /** @psalm-suppress PossiblyNullArgument Actually allows null site ID */
         $isSuccessful = update_site_meta($siteId, $name, $value);
-        if (!$isSuccessful) {
+        if ($isSuccessful === false) {
             $newValue = $this->getMeta($name);
             $isSuccessful = $value === $newValue;
         }
 
         /** @psalm-suppress PossiblyUndefinedVariable If unsuccessful, $newValue will be defined */
-        if (!$isSuccessful) {
+        if ($isSuccessful === false) {
             throw new UnexpectedValueException(
                 $this->__(
                     'New meta value did not match the intended value for blog %3$s: "%1$s" VS "%2$s"',

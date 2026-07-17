@@ -1,6 +1,5 @@
 <?php
 
-
 namespace WpOop\Containers\TestHelpers;
 
 use Andrew\Proxy;
@@ -18,20 +17,20 @@ trait ComponentMockeryTrait
      * Creates a new instance of the test subject mock.
      *
      * @param string $className The name of the class to mock.
-     * @param array|null $methods The methods to mock.
+     * @param ?array<string> $methods The methods to mock.
      * Use `null` to not mock anything. Use empty array to mock everything.
-     * @param array|null $dependencies The parameters for the subject constructor.
+     * @param ?array $dependencies The parameters for the subject constructor.
      * Use `null` to disable the original constructor.
      *
      * @return MockBuilder The new builder.
      *
      * @throws Exception If problem creating.
      */
-    protected function createMockBuilder(string $className, $methods = [], $dependencies = null)
+    protected function createMockBuilder(string $className, ?array $methods = [], ?array $dependencies = null): MockBuilder
     {
         $builder = $this->getMockBuilder($className);
 
-        $builder->setMethods($methods);
+        $builder->onlyMethods($methods ?? []);
 
         if ($dependencies !== null) {
             $builder->enableOriginalConstructor();
@@ -57,7 +56,7 @@ trait ComponentMockeryTrait
     protected function createImplementingClass(
         string $className,
         array $interfaceNames = []
-    ) {
+    ): string {
         $newClassName = uniqid(sprintf('%1$s_', $className));
         $implements = count($interfaceNames)
             ? 'implements ' . implode(', ', $interfaceNames)
@@ -71,6 +70,68 @@ PHP;
     }
 
     /**
+     * Creates a concrete class that optionally extends another class and implements interfaces.
+     *
+     * @param string $className Name of the class to create.
+     * @param string|null $extendsClass Name of the class to extend, or null.
+     * @param array $interfaceNames List of interface names to implement.
+     * @param array $properties List of public properties to add.
+     *
+     * @return string The class name.
+     *
+     * @throws Exception If problem creating.
+     */
+    protected function createClass(
+        string $className,
+        ?string $extendsClass = null,
+        array $interfaceNames = [],
+        array $properties = []
+    ): string {
+        if (class_exists($className, false) || interface_exists($className, false)) {
+            return $className;
+        }
+
+        $extends = $extendsClass ? "extends $extendsClass" : '';
+        $implements = count($interfaceNames)
+            ? 'implements ' . implode(', ', $interfaceNames)
+            : '';
+        $propertyDefinitions = '';
+
+        foreach ($properties as $property) {
+            $propertyDefinitions .= "    public \$$property;\n";
+        }
+
+        $class = <<<PHP
+class $className $extends $implements {
+$propertyDefinitions
+}
+PHP;
+        eval($class);
+
+        return $className;
+    }
+
+    /**
+     * Creates a mock WP_Site instance.
+     *
+     * @param int $id The site/blog ID.
+     * @param array|null $methods The methods to mock.
+     *
+     * @return MockObject The new site.
+     *
+     * @throws Exception If problem creating.
+     */
+    protected function createWpSite(int $id, ?array $methods = null): MockObject&\WP_Site
+    {
+        $className = $this->createClass('WP_Site', null, [], ['blog_id', 'siteId']);
+        $site = $this->createMockBuilder($className, $methods)->getMock();
+        $site->blog_id = $id;
+        $site->siteId = $id;
+
+        return $site;
+    }
+
+    /**
      * Creates a new Dhii Container - Not Found exception.
      *
      * @param string $message Error message.
@@ -78,33 +139,42 @@ PHP;
      * @param ContainerInterface|null $container The container, if any.
      * @param string|null $dataKey The data key, if any.
      *
-     * @return MockObject|NotFoundExceptionInterface The new exception.
+     * @return NotFoundExceptionInterface The new exception.
      *
      * @throws Exception If problem creating.
      * @throws Throwable If problem running.
      */
     protected function createNotFoundException(
         string $message,
-        Throwable $previous = null,
-        ContainerInterface $container = null,
-        string $dataKey = null
-    ) {
-        $eClass = $this->createImplementingClass('Exception', [NotFoundExceptionInterface::class]);
-        $e = $this->createMockBuilder(
-            $eClass,
-            ['getContainer', 'getDataKey'],
-            [
-                $message,
-                0,
-                $previous,
-            ]
-        )->getMock();
-        $e->method('getContainer')
-            ->willReturn($container);
-        $e->method('getDataKey')
-            ->willReturn($dataKey);
+        ?Throwable $previous = null,
+        ?ContainerInterface $container = null,
+        ?string $dataKey = null
+    ): NotFoundExceptionInterface {
+        return new class ($message, $previous, $container, $dataKey) extends Exception implements NotFoundExceptionInterface {
+            protected ?ContainerInterface $container;
+            protected ?string $dataKey;
 
-        return $e;
+            public function __construct(
+                string $message,
+                ?Throwable $previous,
+                ?ContainerInterface $container,
+                ?string $dataKey
+            ) {
+                parent::__construct($message, 0, $previous);
+                $this->container = $container;
+                $this->dataKey = $dataKey;
+            }
+
+            public function getContainer(): ?ContainerInterface
+            {
+                return $this->container;
+            }
+
+            public function getDataKey(): ?string
+            {
+                return $this->dataKey;
+            }
+        };
     }
 
     /**
@@ -131,7 +201,7 @@ EOL;
         }
 
         $mock = $this->getMockBuilder($className)
-            ->setMethods(['__invoke'])
+            ->onlyMethods(['__invoke'])
             ->getMock();
 
         $mock->method('__invoke')
@@ -147,15 +217,13 @@ EOL;
      *
      * @param array $services The map of service name to service value.
      *
-     * @return ContainerInterface|MockObject
+     * @return ContainerInterface&MockObject The mock container.
      *
      * @throws Exception If problem creating.
      */
-    protected function createContainer(array $services = [])
+    protected function createContainer(array $services = []): ContainerInterface&MockObject
     {
-        $mock = $this->getMockBuilder(ContainerInterface::class)
-            ->setMethods(['has', 'get'])
-            ->getMock();
+        $mock = $this->createMock(ContainerInterface::class);
         assert($mock instanceof ContainerInterface);
 
         $mock->method('get')
@@ -182,15 +250,13 @@ EOL;
      *
      * @param array $services The map of service name to service value.
      *
-     * @return MutableContainerInterface|MockObject
+     * @return MutableContainerInterface&MockObject
      *
      * @throws Exception If problem creating.
      */
-    protected function createWritableContainer(array $services = []): MutableContainerInterface
+    protected function createWritableContainer(array $services = []): MutableContainerInterface&MockObject
     {
-        $mock = $this->getMockBuilder(MutableContainerInterface::class)
-            ->setMethods(['has', 'get', 'set', 'unset'])
-            ->getMock();
+        $mock = $this->createMock(MutableContainerInterface::class);
         assert($mock instanceof MutableContainerInterface);
 
         $mock->method('get')
@@ -220,7 +286,7 @@ EOL;
      *
      * @return array The array of specified length, with generated keys and values.
      */
-    public function createArray(int $length, callable $valueGenerator, callable $keyGenerator = null)
+    public static function createArray(int $length, callable $valueGenerator, ?callable $keyGenerator = null)
     {
         $result = [];
         $keyGenerator = $keyGenerator ?? function (int $index) {

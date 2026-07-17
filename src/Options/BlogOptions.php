@@ -21,13 +21,8 @@ class BlogOptions implements MutableContainerInterface
 {
     use StringTranslatingTrait;
 
-    /** @var int|null */
-    protected $blogId;
-    /** @var string */
-    protected $default;
-
     /**
-     * @param int|null $blogId The ID of the blog to represent the options for, or null for current blog.
+     * @param ?int $blogId The ID of the blog to represent the options for, or null for current blog.
      * @param string $default The value to return if an option is not found.
      * This is necessary because WP will otherwise return `false`, which
      * is indistinguishable from a real option value.
@@ -35,17 +30,16 @@ class BlogOptions implements MutableContainerInterface
      * valid option value.
      */
     public function __construct(
-        ?int $blogId,
-        string $default
+        protected ?int $blogId,
+        protected string $default
     ) {
-        $this->blogId = $blogId;
-        $this->default = $default;
     }
 
     /**
      * @inheritDoc
      */
-    public function get($id)
+    #[\Override]
+    public function get(string $id): mixed
     {
         try {
             return $this->getOption($id);
@@ -72,13 +66,14 @@ class BlogOptions implements MutableContainerInterface
      *
      * @param string $id Identifier of the entry to look for.
      */
-    public function has($id)
+    #[\Override]
+    public function has(string $id): bool
     {
         try {
             $this->getOption($id);
 
             return true;
-        } catch (UnexpectedValueException $e) {
+        } catch (UnexpectedValueException) {
             return false;
         } catch (Exception $e) {
             throw new ContainerException(
@@ -93,6 +88,7 @@ class BlogOptions implements MutableContainerInterface
     /**
      * @inheritDoc
      */
+    #[\Override]
     public function set(string $key, $value): void
     {
         try {
@@ -110,6 +106,7 @@ class BlogOptions implements MutableContainerInterface
     /**
      * @inheritDoc
      */
+    #[\Override]
     public function unset(string $key): void
     {
         $blogId = $this->blogId;

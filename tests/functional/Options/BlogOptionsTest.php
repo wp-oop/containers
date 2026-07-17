@@ -3,6 +3,8 @@
 namespace WpOop\Containers\FuncTest\Options;
 
 use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use WpOop\Containers\Options\BlogOptions as TestSubject;
@@ -18,12 +20,12 @@ class BlogOptionsTest extends TestCase
 
     use ComponentMockeryTrait;
 
-    protected function start()
+    protected function start(): void
     {
         setUp();
     }
 
-    protected function stop()
+    protected function stop(): void
     {
         tearDown();
     }
@@ -32,24 +34,26 @@ class BlogOptionsTest extends TestCase
      * Creates a new instance of the test subject.
      *
      * @param array $dependencies A list of constructor args.
-     * @param array|null $methods The names of methods to mock in the subject.
-     * @return MockObject|TestSubject The new instance.
+     * @param ?array<string> $methods The names of methods to mock in the subject.
+     * @return MockObject&TestSubject The new instance.
      * @throws Exception If problem creating.
      */
-    protected function createSubject(array $dependencies, array $methods = null)
+    protected function createSubject(array $dependencies, ?array $methods = null): MockObject&TestSubject
     {
-        return $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
+        /** @var MockObject&TestSubject $mock */
+        $mock = $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
             ->getMock();
+
+        return $mock;
     }
 
     /**
      * Tests whether the container correctly determines having an item.
      *
-     * @dataProvider optionValuesProvider
-     *
      * @throws Exception If problem testing.
      */
-    public function testHasTrue($optionValue, $blogId)
+    #[DataProvider('optionValuesProvider')]
+    public function testHasTrue($optionValue, $blogId): void
     {
         $this->start();
 
@@ -87,11 +91,10 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests whether the container correctly determines not having an item.
      *
-     * @dataProvider optionValuesProvider
-     *
      * @throws Exception If problem testing.
      */
-    public function testHasFalse($optionValue, $blogId)
+    #[DataProvider('optionValuesProvider')]
+    public function testHasFalse($optionValue, $blogId): void
     {
         $this->start();
 
@@ -129,16 +132,14 @@ class BlogOptionsTest extends TestCase
     /**
      * Provides sets of values for blog options.
      *
-     * @dataProvider optionValuesProvider
-     *
      * @return array[] The values.
      */
-    public function optionValuesProvider()
+    public static function optionValuesProvider(): array
     {
-        $array = $this->createArray(rand(1, 9), function (int $index) {
+        $array = self::createArray(rand(1, 9), function (int $index) {
             return uniqid(sprintf('element%1$d', $index));
         });
-        $object = (object) $this->createArray(
+        $object = (object) self::createArray(
             rand(1, 9),
             function (int $index) {
                 return uniqid(sprintf('element-%1$d-', $index));
@@ -156,13 +157,12 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests that the subject will correctly return the existing values.
      *
-     * @dataProvider optionValuesProvider
-     *
      * @param mixed $value The value to test for.
      *
      * @throws Exception If problem testing.
      */
-    public function testGet($optionValue, $blogId)
+    #[DataProvider('optionValuesProvider')]
+    public function testGet($optionValue, $blogId): void
     {
         {
             $optionName = uniqid('option-name');
@@ -197,11 +197,10 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests that the subject throws correctly when trying to get a non-existing key.
      *
-     * @dataProvider optionValuesProvider
-     *
      * @throws Exception If problem testing.
      */
-    public function testGetNotFound($optionValue, $blogId)
+    #[DataProvider('optionValuesProvider')]
+    public function testGetNotFound($optionValue, $blogId): void
     {
         {
             $optionName = uniqid('option-name');
@@ -236,14 +235,13 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests that values can be set correctly.
      *
-     * @dataProvider optionValuesProvider
-     * @doesNotPerformAssertions
-     *
      * @param mixed $optionValue The option value to test.
      *
      * @throws Exception If problem testing.
      */
-    public function testSet($optionValue, $blogId)
+    #[DataProvider('optionValuesProvider')]
+    #[DoesNotPerformAssertions]
+    public function testSet($optionValue, $blogId): void
     {
         {
             $optionName = uniqid('option-name');
@@ -277,14 +275,13 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests that values can be set correctly when the set value is the same as already existing.
      *
-     * @dataProvider optionValuesProvider
-     * @doesNotPerformAssertions
-     *
      * @param mixed $optionValue The option value to test.
      *
      * @throws Exception If problem testing.
      */
-    public function testSetSame($optionValue, $blogId)
+    #[DataProvider('optionValuesProvider')]
+    #[DoesNotPerformAssertions]
+    public function testSetSame($optionValue, $blogId): void
     {
         {
             $optionName = uniqid('option-name');
@@ -326,11 +323,10 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests that the correct exception is thrown when a value cannot be set.
      *
-     * @dataProvider optionValuesProvider
-     *
      * @throws Exception If problem testing.
      */
-    public function testSetFailure($optionValue, $blogId)
+    #[DataProvider('optionValuesProvider')]
+    public function testSetFailure($optionValue, $blogId): void
     {
         {
             $optionName = uniqid('option-name');
@@ -373,13 +369,11 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests whether subject correctly deletes an existing key.
      *
-     * @dataProvider optionValuesProvider
-     *
-     * @doesNotPerformAssertions
-     *
      * @throws Exception If problem testing.
      */
-    public function testDelete($optionValue, $blogId)
+    #[DataProvider('optionValuesProvider')]
+    #[DoesNotPerformAssertions]
+    public function testDelete($optionValue, $blogId): void
     {
         {
             $optionName = uniqid('option-name');
@@ -412,11 +406,10 @@ class BlogOptionsTest extends TestCase
     /**
      * Tests that the subject correctly fails when unable to delete a key.
      *
-     * @dataProvider optionValuesProvider
-     *
      * @throws Exception If problem testing.
      */
-    public function testDeleteFailure($optionValue, $blogId)
+    #[DataProvider('optionValuesProvider')]
+    public function testDeleteFailure($optionValue, $blogId): void
     {
         $this->start();
 

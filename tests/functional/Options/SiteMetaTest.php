@@ -3,6 +3,8 @@
 namespace WpOop\Containers\FuncTest\Options;
 
 use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use WpOop\Containers\Options\SiteMeta as TestSubject;
@@ -18,12 +20,12 @@ class SiteMetaTest extends TestCase
 
     use ComponentMockeryTrait;
 
-    protected function start()
+    protected function start(): void
     {
         setUp();
     }
 
-    protected function stop()
+    protected function stop(): void
     {
         tearDown();
     }
@@ -32,14 +34,17 @@ class SiteMetaTest extends TestCase
      * Creates a new instance of the test subject.
      *
      * @param array $dependencies A list of constructor args.
-     * @param array|null $methods The names of methods to mock in the subject.
-     * @return MockObject|TestSubject The new instance.
+     * @param ?array<string> $methods The names of methods to mock in the subject.
+     * @return MockObject&TestSubject The new instance.
      * @throws Exception If problem creating.
      */
-    protected function createSubject(array $dependencies, array $methods = null)
+    protected function createSubject(array $dependencies, ?array $methods = null): MockObject&TestSubject
     {
-        return $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
+        /** @var MockObject&TestSubject $mock */
+        $mock = $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
             ->getMock();
+
+        return $mock;
     }
 
     /**
@@ -47,7 +52,7 @@ class SiteMetaTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testHasTrue()
+    public function testHasTrue(): void
     {
         $this->start();
 
@@ -82,7 +87,7 @@ class SiteMetaTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testHasFalse()
+    public function testHasFalse(): void
     {
         $this->start();
 
@@ -115,12 +120,12 @@ class SiteMetaTest extends TestCase
      *
      * @return array[] The values.
      */
-    public function optionValuesProvider()
+    public static function optionValuesProvider(): array
     {
-        $array = $this->createArray(rand(1, 9), function (int $index) {
+        $array = self::createArray(rand(1, 9), function (int $index) {
             return uniqid(sprintf('element%1$d', $index));
         });
-        $object = (object) $this->createArray(
+        $object = (object) self::createArray(
             rand(1, 9),
             function (int $index) {
                 return uniqid(sprintf('element-%1$d-', $index));
@@ -140,13 +145,12 @@ class SiteMetaTest extends TestCase
     /**
      * Tests that the subject will correctly return the existing values.
      *
-     * @dataProvider optionValuesProvider
-     *
      * @param mixed $value The value to test for.
      *
      * @throws Exception If problem testing.
      */
-    public function testGet($optionValue)
+    #[DataProvider('optionValuesProvider')]
+    public function testGet($optionValue): void
     {
         $this->start();
 
@@ -179,7 +183,7 @@ class SiteMetaTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testGetNotFound()
+    public function testGetNotFound(): void
     {
         $this->start();
 
@@ -212,14 +216,13 @@ class SiteMetaTest extends TestCase
     /**
      * Tests that values can be set correctly.
      *
-     * @dataProvider optionValuesProvider
-     * @doesNotPerformAssertions
-     *
      * @param mixed $optionValue The option value to test.
      *
      * @throws Exception If problem testing.
      */
-    public function testSet($optionValue)
+    #[DataProvider('optionValuesProvider')]
+    #[DoesNotPerformAssertions]
+    public function testSet($optionValue): void
     {
         {
             $siteId = rand(1, 99);
@@ -246,14 +249,13 @@ class SiteMetaTest extends TestCase
     /**
      * Tests that values can be set correctly when the set value is the same as already existing.
      *
-     * @dataProvider optionValuesProvider
-     * @doesNotPerformAssertions
-     *
      * @param mixed $optionValue The option value to test.
      *
      * @throws Exception If problem testing.
      */
-    public function testSetSame($optionValue)
+    #[DataProvider('optionValuesProvider')]
+    #[DoesNotPerformAssertions]
+    public function testSetSame($optionValue): void
     {
         {
             $siteId = rand(1, 99);
@@ -286,7 +288,7 @@ class SiteMetaTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testSetFailure()
+    public function testSetFailure(): void
     {
         {
             $siteId = rand(1, 99);
@@ -319,11 +321,10 @@ class SiteMetaTest extends TestCase
     /**
      * Tests whether subject correctly deletes an existing key.
      *
-     * @doesNotPerformAssertions
-     *
      * @throws Exception If problem testing.
      */
-    public function testUnset()
+    #[DoesNotPerformAssertions]
+    public function testUnset(): void
     {
         {
             $blogId = rand(1, 99);
@@ -352,7 +353,7 @@ class SiteMetaTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testUnsetFailure()
+    public function testUnsetFailure(): void
     {
         $this->start();
 

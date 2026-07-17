@@ -16,31 +16,20 @@ use Throwable;
 class NotFoundException extends ContainerException implements NotFoundExceptionInterface
 {
     /**
-     * @var ContainerInterface|null
-     */
-    protected $container;
-    /**
-     * @var string
-     */
-    protected $dataKey;
-
-    /**
      * @param string $dataKey The key that is not found.
      * @param string $message The exception message.
      * @param int $code The exception code.
-     * @param Throwable|null $previous The inner exception, if any,
-     * @param ContainerInterface|null $container The container that caused the exception, if any,
+     * @param ?Throwable $previous The inner exception, if any,
+     * @param ?ContainerInterface $container The container that caused the exception, if any,
      */
     public function __construct(
-        string $dataKey,
+        protected string $dataKey,
         string $message = "",
         int $code = 0,
-        Throwable $previous = null,
-        ContainerInterface $container = null
+        ?Throwable $previous = null,
+        ?ContainerInterface $container = null
     ) {
-        parent::__construct($message, $code, $previous);
-        $this->container = $container;
-        $this->dataKey = $dataKey;
+        parent::__construct($message, $code, $previous, $container);
     }
 
     /**

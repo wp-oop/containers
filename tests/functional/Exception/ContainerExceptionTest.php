@@ -22,14 +22,17 @@ class ContainerExceptionTest extends TestCase
      * Creates a new instance of the test subject.
      *
      * @param array $dependencies A list of constructor args.
-     * @param array|null $methods The names of methods to mock in the subject.
-     * @return MockObject|TestSubject The new instance.
+     * @param ?array $methods The names of methods to mock in the subject.
+     * @return MockObject&TestSubject The new instance.
      * @throws Exception If problem creating.
      */
-    protected function createSubject(array $dependencies, array $methods = null)
+    protected function createSubject(array $dependencies, ?array $methods = null): MockObject&TestSubject
     {
-        return $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
+        /** @var MockObject&TestSubject $mock */
+        $mock = $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
             ->getMock();
+
+        return $mock;
     }
 
     /**
@@ -37,7 +40,7 @@ class ContainerExceptionTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testConstructorAndGetContainer()
+    public function testConstructorAndGetContainer(): void
     {
         {
             $message = uniqid('message');

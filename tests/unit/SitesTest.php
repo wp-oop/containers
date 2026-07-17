@@ -17,25 +17,28 @@ class SitesTest extends TestCase
 
     use ComponentMockeryTrait;
 
-    protected function start()
+    protected function start(): void
     {
         setUp();
     }
 
-    protected function stop()
+    protected function stop(): void
     {
         tearDown();
     }
 
     /**
      * @param array $dependencies
-     * @return MockObject|TestSubject
+     * @return MockObject&TestSubject
      * @throws Exception
      */
-    protected function createSubject(array $dependencies, $methods = null)
+    protected function createSubject(array $dependencies, ?array $methods = null): MockObject&TestSubject
     {
-        return $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
+        /** @var MockObject&TestSubject $mock */
+        $mock = $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
             ->getMock();
+
+        return $mock;
     }
 
     /**
@@ -43,15 +46,13 @@ class SitesTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testGet()
+    public function testGet(): void
     {
         $this->start();
 
         {
             $siteId = rand(1, 9);
-            $site = $this->getMockBuilder('WP_Site')
-                ->getMock();
-            $site->siteId = $siteId;
+            $site = $this->createWpSite($siteId);
             $subject = $this->createSubject([]);
             $fnGetSites = Functions\expect('get_site');
             $fnGetSites->times(1)
@@ -60,7 +61,7 @@ class SitesTest extends TestCase
         }
 
         {
-            $result = $subject->get($siteId);
+            $result = $subject->get((string) $siteId);
         }
 
         {
@@ -75,7 +76,7 @@ class SitesTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testGetNotFound()
+    public function testGetNotFound(): void
     {
         $this->start();
 
@@ -90,7 +91,7 @@ class SitesTest extends TestCase
 
         {
             $this->expectException('Psr\Container\NotFoundExceptionInterface');
-            $subject->get($siteId);
+            $subject->get((string) $siteId);
         }
 
         $this->stop();
@@ -101,7 +102,7 @@ class SitesTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testHasFalse()
+    public function testHasFalse(): void
     {
         $this->start();
 
@@ -121,7 +122,7 @@ class SitesTest extends TestCase
         }
 
         {
-            $result = $subject->has($siteId);
+            $result = $subject->has((string) $siteId);
         }
 
         {
@@ -136,15 +137,13 @@ class SitesTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testHasTrue()
+    public function testHasTrue(): void
     {
         $this->start();
 
         {
             $siteId = rand(1, 9);
-            $site = $this->getMockBuilder('WP_Site')
-                ->getMock();
-            $site->siteId = $siteId;
+            $site = $this->createWpSite($siteId);
             $subject = $this->createSubject([], ['get']);
 
             $subject->expects($this->exactly(1))
@@ -154,7 +153,7 @@ class SitesTest extends TestCase
         }
 
         {
-            $result = $subject->has($siteId);
+            $result = $subject->has((string) $siteId);
         }
 
         {

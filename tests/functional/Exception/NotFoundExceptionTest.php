@@ -5,6 +5,7 @@ namespace WpOop\Containers\FuncTest\Exception;
 use WpOop\Containers\Exception\NotFoundException as TestSubject;
 use WpOop\Containers\TestHelpers\ComponentMockeryTrait;
 use Exception;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,13 +22,17 @@ class NotFoundExceptionTest extends TestCase
      * Creates a new instance of the test subject.
      *
      * @param array $dependencies A list of constructor args.
-     * @return MockObject|TestSubject The new instance.
+     * @param ?array<string> $methods A list of method names to mock.
+     * @return MockObject&TestSubject The new instance.
      * @throws Exception If problem creating.
      */
-    protected function createSubject(array $dependencies, array $methods = null)
+    protected function createSubject(array $dependencies, ?array $methods = null): MockObject&TestSubject
     {
-        return $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
+        /** @var MockObject&TestSubject $mock */
+        $mock = $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
             ->getMock();
+
+        return $mock;
     }
 
     /**
@@ -35,7 +40,7 @@ class NotFoundExceptionTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testConstructorAndGetContainer()
+    public function testConstructorAndGetContainer(): void
     {
         {
             $message = uniqid('message');
