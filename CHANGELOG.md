@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [[*next-version*]] - YYYY-MM-DD
+### Removed
+- Support for PHP < 8.2 (#9).
+
+### Changed
+- Updated dependencies (#9):
+  - PHPUnit 9 -> 11.
+  - Psalm 4 -> 6.
+  - WP 5 -> 7.
+- Param names from PSR-11 are now the same as there, regardless of any interface between them (#9).
+
+### Added
+- Support for PSR-11 v2 (#9).
+- Support for Dhii Collections Interface v0.5 (#9).
 
 ## [0.1.1-alpha4] - 2026-07-16
 ### Fixed

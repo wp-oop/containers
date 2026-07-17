@@ -18,32 +18,17 @@ class SiteMetaContainerTest extends TestCase
      * Creates a new instance of the test subject.
      *
      * @param array $dependencies A list of constructor args.
-     * @param array|null $methods The names of methods to mock in the subject.
+     * @param ?array<string> $methods The names of methods to mock in the subject.
      *
-     * @return MockObject|TestSubject The new instance.
-     *
-     * @throws Exception If problem creating.
-     */
-    protected function createSubject(array $dependencies, array $methods = null)
-    {
-        return $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
-            ->getMock();
-    }
-
-    /**
-     * Creates a new WP Site mock.
-     *
-     * @param int $id The ID for the new site.
-     *
-     * @return MockObject|WP_Site The new site.
+     * @return MockObject&TestSubject The new instance.
      *
      * @throws Exception If problem creating.
      */
-    protected function createWpSite(int $id)
+    protected function createSubject(array $dependencies, ?array $methods = null): MockObject&TestSubject
     {
-        $mock = $this->createMockBuilder('WP_Site')
+        /** @var MockObject&TestSubject $mock */
+        $mock = $this->createMockBuilder(TestSubject::class, $methods, $dependencies)
             ->getMock();
-        $mock->blog_id = $id;
 
         return $mock;
     }
@@ -53,7 +38,7 @@ class SiteMetaContainerTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testHasTrue()
+    public function testHasTrue(): void
     {
         {
             $siteId = rand(1, 99);
@@ -79,7 +64,7 @@ class SiteMetaContainerTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testHasFalse()
+    public function testHasFalse(): void
     {
         {
             $factory = $this->createCallable(function () {});
@@ -101,7 +86,7 @@ class SiteMetaContainerTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testGet()
+    public function testGet(): void
     {
         {
             $siteId = rand(1, 99);
@@ -118,7 +103,7 @@ class SiteMetaContainerTest extends TestCase
             $factory->expects($this->exactly(1))
                 ->method('__invoke')
                 ->with($siteId)
-                ->will($this->returnValue($newContainer));
+                ->willReturn($newContainer);
         }
 
         {
@@ -135,7 +120,7 @@ class SiteMetaContainerTest extends TestCase
      *
      * @throws Exception If problem testing.
      */
-    public function testGetNotFound()
+    public function testGetNotFound(): void
     {
         {
             $factory = $this->createCallable(function () {});

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WpOop\Containers\Options;
 
+use Closure;
 use Dhii\Collection\ContainerInterface;
 use Dhii\Collection\MutableContainerInterface;
 use Exception;
@@ -23,27 +24,18 @@ class BlogOptionsContainer implements ContainerInterface
 {
     use StringTranslatingTrait;
 
-    /**
-     * @var callable
-     */
-    protected $optionsFactory;
-    /**
-     * @var BaseContainerInterface
-     */
-    protected $sitesContainer;
+    protected Closure $optionsFactory;
 
     /**
-     * @param callable $optionsFactory A callable that, given a site ID, returns a container with options for that site.
-     * @psalm-param callable(int):BaseContainerInterface
+     * @param callable(int):BaseContainerInterface $optionsFactory A callable that, given a site ID, returns a container with options for that site
      * @param BaseContainerInterface $sitesContainer The container of WP Site instances.
      * Used for checking if a site exists.
      */
     public function __construct(
         callable $optionsFactory,
-        BaseContainerInterface $sitesContainer
+        protected BaseContainerInterface $sitesContainer
     ) {
-        $this->optionsFactory = $optionsFactory;
-        $this->sitesContainer = $sitesContainer;
+        $this->optionsFactory = $optionsFactory(...);
     }
 
     /**
@@ -51,11 +43,12 @@ class BlogOptionsContainer implements ContainerInterface
      *
      * @inheritDoc
      *
-     * @param int|string $id The numeric ID of the site to retrieve options for.
+     * @param string $id The numeric ID of the site to retrieve options for.
      *
      * @return MutableContainerInterface The options.
      */
-    public function get($id): MutableContainerInterface
+    #[\Override]
+    public function get(string $id): MutableContainerInterface
     {
         /** @psalm-suppress InvalidCatch PSR-11 exceptions will always implement the interface */
         try {
@@ -81,12 +74,13 @@ class BlogOptionsContainer implements ContainerInterface
      *
      * @param string $id Identifier of the entry to look for.
      */
-    public function has($id)
+    #[\Override]
+    public function has(string $id): bool
     {
         /** @psalm-suppress InvalidCatch PSR-11 exceptions will always implement the interface */
         try {
             $this->getSite($id);
-        } catch (NotFoundExceptionInterface $e) {
+        } catch (NotFoundExceptionInterface) {
             return false;
         } catch (Exception $e) {
             throw new ContainerException(
@@ -103,16 +97,16 @@ class BlogOptionsContainer implements ContainerInterface
     /**
      * Retrieve a site instance for the specified ID.
      *
-     * @param int|string $id The ID of the site to retrieve.
+     * @param string $id The ID of the site to retrieve.
      * @return WP_Site The site instance.
      * @psalm-suppress InvalidThrow PSR-11 exceptions will always implement the interface
      * @throws NotFoundExceptionInterface If site does not exist.
      * @throws ContainerExceptionInterface If problem retrieving.
      * @throws Exception If problem retrieving.
      */
-    protected function getSite($id): WP_Site
+    protected function getSite(string $id): WP_Site
     {
-        $site = $this->sitesContainer->get((string) $id);
+        $site = $this->sitesContainer->get($id);
 
         return $site;
     }

@@ -39,7 +39,6 @@
         <FalsableReturnStatement errorLevel="error"/>
         <FalseOperand errorLevel="error"/>
         <ForbiddenCode errorLevel="error"/>
-        <ForbiddenEcho errorLevel="error"/>
         <InaccessibleClassConstant errorLevel="error"/>
         <InaccessibleMethod errorLevel="error"/>
         <InterfaceInstantiation errorLevel="error"/>
@@ -107,6 +106,12 @@
         <MissingPropertyType errorLevel="error"/>
         <UndefinedConstant errorLevel="error"/>
 
+        <!-- Library code suppressions -->
+        <ClassMustBeFinal errorLevel="suppress"/>
+        <UnusedClass errorLevel="suppress"/>
+        <PossiblyUnusedMethod errorLevel="suppress"/>
+        <PossiblyUnusedParam errorLevel="suppress"/>
+
         <AssignmentToVoid errorLevel="info"/>
         <DeprecatedClass errorLevel="info"/>
         <DeprecatedConstant errorLevel="info"/>
@@ -132,7 +137,6 @@
         <MixedArrayTypeCoercion errorLevel="info"/>
         <MixedAssignment errorLevel="info"/>
         <MixedFunctionCall errorLevel="info"/>
-        <MixedInferredReturnType errorLevel="info"/>
         <MixedMethodCall errorLevel="info"/>
         <MixedOperand errorLevel="info"/>
         <MixedPropertyAssignment errorLevel="info"/>

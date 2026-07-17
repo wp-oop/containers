@@ -17,24 +17,18 @@ use Throwable;
 class ContainerException extends Exception implements ContainerExceptionInterface
 {
     /**
-     * @var ContainerInterface|null
-     */
-    protected $container;
-
-    /**
      * @param string $message The exception message.
      * @param int $code The exception code.
-     * @param Throwable|null $previous The inner exception, if any,
-     * @param ContainerInterface|null $container The container that caused the exception, if any,
+     * @param ?Throwable $previous The inner exception, if any,
+     * @param ?ContainerInterface $container The container which caused the exception, if any.
      */
     public function __construct(
         string $message = "",
         int $code = 0,
-        Throwable $previous = null,
-        ContainerInterface $container = null
+        ?Throwable $previous = null,
+        protected ?ContainerInterface $container = null
     ) {
         parent::__construct($message, $code, $previous);
-        $this->container = $container;
     }
 
     /**

@@ -18,12 +18,12 @@ trait StringTranslatingTrait
      *
      * @param string $string  The format string to translate.
      * @param array<array-key, ?scalar> $args    Placeholder values to replace in the string.
-     * @param string $context The context for translation.
+     * @param ?string $context The context for translation.
      * @return string The translated string.
      *@see sprintf()
      * @see translate()
      */
-    protected function __(string $string, array $args = array(), $context = null): string
+    protected function __(string $string, array $args = array(), ?string $context = null): string
     {
         $string = $this->translate($string, $context);
         array_unshift($args, $string);

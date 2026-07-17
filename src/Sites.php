@@ -26,7 +26,8 @@ class Sites implements ContainerInterface
      *
      * @return WP_Site The site for the specified ID.
      */
-    public function get($id)
+    #[\Override]
+    public function get(string $id): mixed
     {
         $id = intval($id);
         $site = get_site($id);
@@ -49,12 +50,13 @@ class Sites implements ContainerInterface
      *
      * @param string $id Identifier of the entry to look for.
      */
-    public function has($id)
+    #[\Override]
+    public function has(string $id): bool
     {
         /** @psalm-suppress InvalidCatch */
         try {
-            $site = $this->get($id);
-        } catch (NotFoundExceptionInterface $e) {
+            $this->get($id);
+        } catch (NotFoundExceptionInterface) {
             return false;
         }
 
